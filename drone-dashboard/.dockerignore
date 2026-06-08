@@ -1,0 +1,9 @@
+# КРИТИЧНО: node_modules с хоста (Windows) нельзя тащить в Linux-контейнер —
+# там бинарники esbuild/rollup под Windows. npm ci поставит правильные под Linux.
+node_modules
+dist
+.vite
+*.log
+.git
+Dockerfile
+.dockerignore

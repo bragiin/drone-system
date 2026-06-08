@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  @apply bg-bg text-ink;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   Leaflet — подгонка под тёмную тему
+   ============================================================ */
+.leaflet-container {
+  background: #0a0e14;
+  font-family: inherit;
+  outline: none;
+}
+
+/* Кнопки зума */
+.leaflet-control-zoom a {
+  background: #0f151d !important;
+  color: #9fb0c6 !important;
+  border-color: #1f2a37 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #141c26 !important;
+  color: #22d3ee !important;
+}
+
+/* Копирайт */
+.leaflet-control-attribution {
+  background: rgba(10, 14, 20, 0.7) !important;
+  color: #5b6b82 !important;
+}
+.leaflet-control-attribution a {
+  color: #7c8ba5 !important;
+}
+
+/* Тултип борта при наведении */
+.leaflet-tooltip.uav-tooltip {
+  background: #0f151d;
+  border: 1px solid #1f2a37;
+  color: #d6e0f0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.15);
+  padding: 2px 8px;
+}
+.leaflet-tooltip.uav-tooltip::before {
+  display: none; /* убираем «носик» тултипа */
+}
+
+/* Тонкий скроллбар в сайдбаре */
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #1f2a37;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Пульсация маркеров с критическим зарядом (battery < 20%)
+   className проставляется в MapView через pathOptions.className.
+   ============================================================ */
+@keyframes uav-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.uav-critical-marker {
+  animation: uav-pulse 1s ease-in-out infinite;
+}

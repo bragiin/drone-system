@@ -1,0 +1,13 @@
+# Локальные артефакты сборки — не тащим в build-контекст (огромные).
+build/
+build-gcc/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.cache/
+compile_commands.json
+configure.log
+.git
+Dockerfile
+.dockerignore

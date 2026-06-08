@@ -1,0 +1,13 @@
+drone-telemetry/build/
+drone-telemetry/out/
+*.exe
+*.dll
+*.obj
+
+*.db
+*.sqlite
+*.sqlite3
+
+.cache/
+.clangd/
+compile_commands.json

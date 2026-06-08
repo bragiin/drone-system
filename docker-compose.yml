@@ -1,0 +1,62 @@
+# ============================================================
+#  Полный стек телеметрии БПЛА одной командой:
+#      docker compose up --build
+#  Запускать из каталога C:\Users\User (рядом с drone-telemetry/ и drone-dashboard/).
+#  UI после старта: http://127.0.0.1:5173
+# ============================================================
+services:
+  # --- Контейнер 1: C++ backend (приём UDP + раздача WebSocket) ---
+  backend:
+    build:
+      context: ./drone-telemetry
+      dockerfile: Dockerfile
+    image: drone-telemetry:local # тот же образ переиспользует traffic-gen
+    container_name: telemetry-backend
+    ports:
+      - "9001:9001" # WebSocket → хост (там работает браузер)
+      - "9000:9000/udp" # UDP (по ТЗ; фактический трафик внутренний)
+    volumes:
+      - telemetry-data:/data
+    networks: [telemetry]
+    healthcheck: # «здоров», когда WS-порт начал слушать
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/9001' || exit 1"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    restart: unless-stopped
+
+  # --- Контейнер 2: C++ генератор трафика (UDP → backend по имени сервиса) ---
+  traffic-gen:
+    image: drone-telemetry:local # образ, собранный сервисом backend
+    container_name: telemetry-traffic
+    # шлём на хост "backend" (DNS docker-сети), порт 9000, 50 бортов, 10 Гц
+    command: ["/src/build/traffic_gen", "backend", "9000", "50", "10"]
+    depends_on:
+      backend:
+        condition: service_healthy # ждём готовности backend (порт + DNS)
+    networks: [telemetry]
+    restart: unless-stopped
+
+  # --- Контейнер 3: React/Vite дашборд (dev-сервер) ---
+  frontend:
+    build:
+      context: ./drone-dashboard
+      dockerfile: Dockerfile
+    container_name: telemetry-frontend
+    environment:
+      # Браузер работает НА ХОСТЕ, поэтому WS идёт на проброшенный порт хоста
+      # (127.0.0.1:9001), а НЕ на имя docker-сервиса "backend" — его хостовый
+      # браузер не разрешит.
+      - VITE_WS_URL=ws://127.0.0.1:9001
+    ports:
+      - "5173:5173"
+    depends_on: [backend]
+    networks: [telemetry]
+    restart: unless-stopped
+
+volumes:
+  telemetry-data:
+
+networks:
+  telemetry:
+    driver: bridge

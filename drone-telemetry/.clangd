@@ -1,0 +1,12 @@
+# Конфигурация clangd для VS Code (расширение clangd).
+# После configure-шага CMake кладёт compile_commands.json в build/ —
+# отсюда clangd берёт точные флаги (-std=c++20, -I include, пути к Boost/sqlite).
+CompileFlags:
+  CompilationDatabase: build
+  # Подстраховка на случай файлов, которых ещё нет в compile_commands.json
+  # (например, пока проект не сконфигурирован):
+  Add: [-std=c++20, -I, include]
+  # Проект собирается g++ (см. README), и в compile_commands.json попадает GCC-флаг
+  # -fcoroutines, которого парсер clang (внутри clangd) не знает. Убираем его —
+  # у clang 16 корутины и так включены через -std=c++20.
+  Remove: [-fcoroutines]
